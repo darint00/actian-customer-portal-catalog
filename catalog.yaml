@@ -100,7 +100,7 @@ spec:
 
     - id: health-check
       name: Health Check
-      description: Database health checks for Informix over SSH, collected in the background - table page and ROWID limits, extents, disk space and growth forecasts, I/O hot spots, sequential scans and statistics age - with suggestions and trend charts.
+      description: Informix health checks over SSH - space, extents, limits, I/O hot spots and growth trends, with suggestions.
       version: "0.1.0"
       type: application
       configuration_file: applications/health-check/configuration.yaml
@@ -121,7 +121,7 @@ spec:
 
     - id: schema-analyzer
       name: Schema Analyzer
-      description: Schema analysis for Informix over SSH (Ingres and Analytics Engine servers can be registered; reading them comes later) - ER diagrams, declared and inferred relationships, missing primary and foreign keys, unindexed foreign keys, duplicate indexes, disabled constraints and other design flaws, with suggested SQL. Optional AI table and column descriptions and design review need an OpenAI API key.
+      description: Informix schema analysis - ER diagrams, missing keys and indexes, design flaws and suggested SQL fixes.
       version: "0.1.0"
       type: ai-application
       configuration_file: applications/schema-analyzer/configuration.yaml
@@ -142,7 +142,7 @@ spec:
 
     - id: index-advisor
       name: Index Advisor
-      description: Informix index advisor over SSH - collects SQLTRACE history incrementally, normalizes and groups the SQL, reads schemas and indexes, and recommends, scores and validates indexes with before-and-after comparison. Never creates or drops indexes and never changes SQLTRACE without DBA approval. Optional AI explanations through LiteLLM.
+      description: Informix index recommendations from SQLTRACE history, scored and validated - nothing changes without DBA approval.
       version: "0.1.0"
       type: ai-application
       configuration_file: applications/index-advisor/configuration.yaml
