@@ -1,0 +1,47 @@
+# Index Advisor: Informix index recommendations from the SQL that actually runs. It collects SQLTRACE history over SSH
+# (dbaccess against sysmaster), normalizes and parses the statements, reads schemas and indexes, and scores candidate
+# indexes deterministically. It never creates or drops an index and never changes SQLTRACE without a DBA's approval.
+# Optional AI explanations go through a LiteLLM proxy. One Go binary with the web UI embedded. Source: index-advisor.
+# For now the image is built locally on the target Docker host (later it will come from a registry; then change image:):
+#   cd index-advisor && ./build.sh     # -> index-advisor:latest and index-advisor:<VERSION>
+services:
+  ia:
+    image: index-advisor:latest
+    pull_policy: never            # local image only; remove when the image is published to a registry
+    environment:
+      TZ: "UTC"                   # time zone shown in the UI (Time Zone parameter)
+      IA_LOG_LEVEL: "info"
+      IA_COOKIE_SECURE: "false"   # set "true" when served over HTTPS
+      IA_DEMO: "false"            # "true" adds a clearly labelled simulated Informix instance with synthetic data
+      # AI (optional): supplied at deploy time from the LITELLM_API_KEY secret; never hard-code it here. Only normalized
+      # SQL, schema metadata and computed statistics are sent, never row data or host variable values. Without a key
+      # every deterministic feature still works.
+      LITELLM_API_KEY: "${LITELLM_API_KEY:-}"
+      LITELLM_BASE_URL: ""        # blank = http://litellm:4000 (the Local-LLM app's LiteLLM on acp-net)
+      IA_AI_MODEL: ""             # blank = gpt-4o-mini (a model name LiteLLM routes)
+      IA_AI_TIMEOUT_SECONDS: ""   # blank = 180
+      # Heartbeat: ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE, ACP_HEARTBEAT_INTERVAL and
+      # ACP_HEARTBEAT_MAX_MISSED at deploy time; do not set them here.
+      IA_ADMIN_PASSWORD: "${IA_ADMIN_PASSWORD:-}"
+      IA_SECRET_KEY: "${IA_SECRET_KEY:-}"
+    ports:
+      - "${WEB_PORT:-8104}:8080"  # web UI and API (container port 8080); host port set by the Web Port parameter
+    volumes:
+      - ia-data:/data             # SQLite database (workload history, snapshots, recommendations, audit) and the credential key
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    networks:
+      - acp-net
+    # on-failure, not unless-stopped: when the heartbeat is lost the app exits 0 and must stay stopped.
+    restart: on-failure
+
+volumes:
+  ia-data:
+
+networks:
+  acp-net:
+    external: true
+    name: acp-net

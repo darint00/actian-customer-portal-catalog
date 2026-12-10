@@ -140,6 +140,27 @@ spec:
         category: database
         source: schema-analyzer
 
+    - id: index-advisor
+      name: Index Advisor
+      description: Informix index advisor over SSH - collects SQLTRACE history incrementally, normalizes and groups the SQL, reads schemas and indexes, and recommends, scores and validates indexes with before-and-after comparison. Never creates or drops indexes and never changes SQLTRACE without DBA approval. Optional AI explanations through LiteLLM.
+      version: "0.1.0"
+      type: ai-application
+      configuration_file: applications/index-advisor/configuration.yaml
+      editable_files:
+        - applications/index-advisor/configuration.yaml
+        - applications/index-advisor/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/index-advisor/docker-compose.yaml
+        primary_service: ia
+      application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8104)
+        port: 8080                 # container port of the primary service (the web UI)
+        path: /
+        scheme: http
+      metadata:
+        category: database
+        source: index-advisor
+
     - id: local-llm
       name: Local-LLM
       description: Claude Code running against local models - Ollama serves the models, LiteLLM exposes them as an Anthropic-compatible API. No Anthropic API key needed.
