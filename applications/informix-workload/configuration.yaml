@@ -3,20 +3,19 @@ kind: ApplicationConfiguration
 spec:
   application:
     name: Informix Workload
-  # Informix Workload must check in with the Customer Portal that deployed it, or it stops itself (and its backend does
+  # Informix Workload must check in with the Customer Portal that deployed it, or it stops itself (and it does
   # not start at all without the heartbeat settings ACP injects). The Customer Portal Heartbeat parameters below
   # override these per deployment.
   heartbeat:
-    service: backend             # iwl-heartbeat (same Go supervisor as the other Informix apps) is the backend's PID 1
     # Startup / restart: every time the container starts (deploy, Start/restart, e.g. after the Customer Portal was down
     # and the app stopped itself), until the first successful heartbeat.
     startup_interval_seconds: 5  # seconds between attempts
     startup_max_missed: 12       # failed attempts before the app gives up and stops (12 x 5s = 1 minute)
     # Normal: from the first successful heartbeat on.
     interval_seconds: 10         # seconds between heartbeats
-    max_missed: 5                # consecutive missed heartbeats before the backend stops (running workloads stop cleanly)
+    max_missed: 5                # consecutive missed heartbeats before the container stops (running workloads stop cleanly)
   permissions:                   # exceptions to ACP's default manifest policy; honoured only from this catalog file
-    networks:                    # the backend joins the Actian Customer Portal network (external, created by ACP's run.sh)
+    networks:                    # joins the Actian Customer Portal network (external, created by ACP's run.sh)
       - acp-net                  # to reach Informix containers there
   Parameters:
     Settings:
@@ -28,29 +27,29 @@ spec:
           collapsible: true
           items:
             - name: Web Port (8105)
-              target: services.frontend.ports.WEB_PORT    # fills ${WEB_PORT:-8105}
+              target: services.iwl.ports.WEB_PORT    # fills ${WEB_PORT:-8105}
               type: number
               min: 1
               max: 65535
               description: Host port for the web UI (blank keeps 8105)
             - name: Log Level
-              target: services.backend.environment.IWL_LOG_LEVEL
+              target: IWL_LOG_LEVEL
               type: select
               items:
                 - {name: INFO, title: Info}
                 - {name: DEBUG, title: Debug}
                 - {name: WARNING, title: Warning}
                 - {name: ERROR, title: Error}
-              description: Backend log level
+              description: Server log level
             - name: Secure Cookies
-              target: services.backend.environment.IWL_COOKIE_SECURE
+              target: IWL_COOKIE_SECURE
               type: select
               items:
                 - {name: "false", title: "Off (HTTP)"}
                 - {name: "true", title: "On (served over HTTPS)"}
               description: Mark the session cookie Secure; turn on only when users reach the app over HTTPS
             - name: Session Hours
-              target: services.backend.environment.IWL_SESSION_HOURS
+              target: IWL_SESSION_HOURS
               type: number
               min: 1
               max: 168
@@ -58,32 +57,32 @@ spec:
         heartbeat_settings:
           title: Customer Portal Heartbeat
           collapsible: true
-          description: Informix Workload checks in with this Customer Portal at a fixed interval and stops its backend after too many missed heartbeats in a row, or at once if this Customer Portal no longer knows it. Running workloads are stopped cleanly first. On every start or restart it uses the startup settings until it first reaches the Customer Portal. The URL apps use is set in ACP Settings -> Agent Heartbeat.
+          description: Informix Workload checks in with this Customer Portal at a fixed interval and stops its container after too many missed heartbeats in a row, or at once if this Customer Portal no longer knows it. Running workloads are stopped cleanly first. On every start or restart it uses the startup settings until it first reaches the Customer Portal. The URL apps use is set in ACP Settings -> Agent Heartbeat.
           items:
             - name: Startup Heartbeat Interval (seconds)
-              target: services.backend.environment.ACP_HEARTBEAT_STARTUP_INTERVAL
+              target: ACP_HEARTBEAT_STARTUP_INTERVAL
               type: number
               min: 1
               max: 3600
               description: On every start or restart, seconds between attempts to reach the Customer Portal until the first success (blank keeps 5)
             - name: Startup Attempts
-              target: services.backend.environment.ACP_HEARTBEAT_STARTUP_MAX_MISSED
+              target: ACP_HEARTBEAT_STARTUP_MAX_MISSED
               type: number
               min: 1
               max: 1000
-              description: Failed attempts on start or restart before the app gives up and stops its backend (blank keeps 12)
+              description: Failed attempts on start or restart before the app gives up and stops its container (blank keeps 12)
             - name: Heartbeat Interval (seconds)
-              target: services.backend.environment.ACP_HEARTBEAT_INTERVAL
+              target: ACP_HEARTBEAT_INTERVAL
               type: number
               min: 1
               max: 3600
               description: Once connected, seconds between heartbeats (blank keeps 10)
             - name: Missed Heartbeats
-              target: services.backend.environment.ACP_HEARTBEAT_MAX_MISSED
+              target: ACP_HEARTBEAT_MAX_MISSED
               type: number
               min: 1
               max: 1000
-              description: Once connected, consecutive missed heartbeats before the app stops its backend (blank keeps 5)
+              description: Once connected, consecutive missed heartbeats before the app stops its container (blank keeps 5)
         credential_settings:
           title: Credentials
           collapsible: true
@@ -91,7 +90,7 @@ spec:
             - name: IWL_ADMIN_PASSWORD
               type: secret
               required: false
-              description: Password for the first admin on a NEW data volume only (blank = a random one is written to /data/initial-admin-password; change forced at first sign-in)
+              description: Password for the first admin on a NEW data volume only (blank = admin, change forced at first sign-in)
             - name: IWL_SECRET_KEY
               type: secret
               required: false

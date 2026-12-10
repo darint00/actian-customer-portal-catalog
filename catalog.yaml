@@ -173,7 +173,7 @@ spec:
       deployment:
         method: docker-compose
         manifest: applications/informix-workload/docker-compose.yaml
-        primary_service: frontend
+        primary_service: iwl
       application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8105)
         port: 8080
         path: /

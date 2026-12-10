@@ -1,61 +1,45 @@
 # Informix Workload: Informix workload generator and stress tester. It designs realistic schemas (sizes, data types,
-# keys, indexes, fragmentation), loads them, and drives configurable multi-user OLTP/batch workloads from the backend or
-# from a remote agent over SSH. It shows live throughput, latency, locks, logs and onstat metrics and compares runs.
-# It only drops objects it created itself and never drops a database. Two images: backend (FastAPI + IfxPy on the HCL
-# Informix Client SDK) and frontend (nginx serving the web UI and proxying /api and /ws to the backend).
-# For now the images are built locally on the target Docker host (later they will come from a registry; then change image:):
-#   cd informix-workload && scripts/fetch-csdk.sh && docker compose build
-#   # -> informix-workload-backend:1.0.0 and informix-workload-frontend:1.0.0
+# keys, indexes, fragmentation), loads them, and drives configurable multi-user OLTP/batch workloads from the container
+# or from a remote agent over SSH. It shows live throughput, latency, locks, logs and onstat metrics and compares runs.
+# It only drops objects it created itself and never drops a database. One container: FastAPI + IfxPy on the HCL
+# Informix Client SDK, serving the API and the web UI, under iwl-heartbeat (Customer Portal heartbeat). Source: informix-workload.
+# For now the image is built locally on the target Docker host (later it will come from a registry; then change image:):
+#   cd informix-workload && scripts/fetch-csdk.sh && ./build.sh     # -> informix-workload:latest and informix-workload:<VERSION>
 services:
-  frontend:                       # primary service: the web UI (container port 8080)
-    image: informix-workload-frontend:1.0.0
+  iwl:
+    image: informix-workload:1.0.0
     pull_policy: never            # local image only; remove when the image is published to a registry
-    depends_on: [backend]
-    ports:
-      - "${WEB_PORT:-8105}:8080"  # web UI and API; host port set by the Web Port parameter
-    read_only: true
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,size=32m
-    cap_drop:
-      - ALL
-    networks:
-      - iwl
-    restart: unless-stopped
-
-  backend:                        # API, workload engine and monitoring; PID 1 is iwl-heartbeat (Customer Portal heartbeat)
-    image: informix-workload-backend:1.0.0
-    pull_policy: never
     environment:
       IWL_DATA_DIR: /data
       IWL_LOG_LEVEL: "INFO"
       IWL_COOKIE_SECURE: "false"  # set "true" when served over HTTPS
       IWL_SESSION_HOURS: "12"
       IWL_ADMIN_USER: "admin"
-      # Supplied at deploy time from the secrets below; never hard-code them here.
+      # Supplied at deploy time from the credential secrets; never hard-code them here.
       IWL_ADMIN_PASSWORD: "${IWL_ADMIN_PASSWORD:-}"
       IWL_SECRET_KEY: "${IWL_SECRET_KEY:-}"
       # Heartbeat: ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE and the interval settings
-      # into this service at deploy time; do not set them here. iwl-heartbeat keeps the token from the backend process.
+      # at deploy time; do not set them here. iwl-heartbeat keeps the token from the app process.
+    ports:
+      - "${WEB_PORT:-8105}:8080"  # web UI and API (container port 8080); host port set by the Web Port parameter
     volumes:
       - iwl-data:/data            # SQLite store (connections, configurations, run history and metrics) and the credential key
     read_only: true
     tmpfs:
-      - /tmp:rw,noexec,nosuid,size=64m  # scratch space for Python and the Informix client
+      - /tmp:rw,noexec,nosuid,size=64m
     shm_size: 256m                # workload worker processes
     stop_grace_period: 120s       # running workloads stop gracefully: users commit and disconnect
     cap_drop:
       - ALL
     networks:
-      - iwl
       - acp-net                   # reaches Informix servers (containers) on the Actian Customer Portal network
-    # on-failure, not unless-stopped: when the heartbeat is lost the backend exits 0 and must stay stopped.
+    # on-failure, not unless-stopped: when the heartbeat is lost the app exits 0 and must stay stopped.
     restart: on-failure
 
 volumes:
   iwl-data:
 
 networks:
-  iwl:                            # private network between the frontend and the backend
   acp-net:
     external: true
     name: acp-net
