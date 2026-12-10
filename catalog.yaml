@@ -161,6 +161,27 @@ spec:
         category: database
         source: index-advisor
 
+    - id: informix-workload
+      name: Informix Workload
+      description: Informix workload generator - realistic schemas, multi-user OLTP load, live metrics and run comparison.
+      version: "1.0.0"
+      type: application
+      configuration_file: applications/informix-workload/configuration.yaml
+      editable_files:
+        - applications/informix-workload/configuration.yaml
+        - applications/informix-workload/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/informix-workload/docker-compose.yaml
+        primary_service: frontend
+      application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8105)
+        port: 8080
+        path: /
+        scheme: http
+      metadata:
+        category: database
+        source: informix-workload
+
     - id: local-llm
       name: Local-LLM
       description: Claude Code running against local models - Ollama serves the models, LiteLLM exposes them as an Anthropic-compatible API. No Anthropic API key needed.
