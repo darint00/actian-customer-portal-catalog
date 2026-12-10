@@ -1,1 +1,2 @@
-# actian-customer-portal-catalog
+# control-plane-catalog
+Customer Portal catalog

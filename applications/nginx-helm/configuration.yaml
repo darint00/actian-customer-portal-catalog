@@ -1,0 +1,11 @@
+apiVersion: acp/v1
+kind: ApplicationConfiguration
+spec:
+  application:
+    name: nginx-helm
+  helm:
+    namespace: acp-{instance}
+    timeout: 5m
+    atomic: true
+
+

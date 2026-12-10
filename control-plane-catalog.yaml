@@ -1,0 +1,183 @@
+# Customer Portal application catalog (schema: apiVersion acp/v1, kind ApplicationCatalog).
+apiVersion: acp/v1
+kind: ApplicationCatalog
+metadata:
+  name: control-plane-catalog
+  description: Catalog of available AI agents and applications
+  version: "1.0.0"
+
+spec:
+  applications:
+    - id: web-app-test
+      name: web app test 
+      description: Static web server (nginx) that can be deployed end-to-end from public images; use it to try ACP.
+      version: "1.0.0"
+      type: prototype
+      configuration_file: applications/web-app-test/configuration.yaml
+      editable_files:
+        - applications/web-app-test/configuration.yaml
+        - applications/web-app-test/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/web-app-test/docker-compose.yaml
+        primary_service: web
+      metadata:
+        category: demo
+
+    - id: s3-storage
+      name: S3 Storage
+      description: S3 compatible storage service using RustFS
+      version: "1.0.1"
+      type: application
+      configuration_file: applications/s3-storage/configuration.yaml
+      editable_files:
+        - applications/s3-storage/configuration.yaml
+        - applications/s3-storage/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/s3-storage/docker-compose.yaml
+        primary_service: rustfs
+      metadata:
+        category: demo
+
+    - id: analytics-engine-single-node
+      name: Analytics Engine Single Node
+      description: Actian Analytics Engine single-node deployment with Spark provider and UDF engine companion services.
+      version: "8.0.0"
+      type: application
+      configuration_file: applications/AnalyticsEngine-SingleNode/configuration.yaml
+      editable_files:
+        - applications/AnalyticsEngine-SingleNode/configuration.yaml
+        - applications/AnalyticsEngine-SingleNode/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/AnalyticsEngine-SingleNode/docker-compose.yaml
+        primary_service: ae
+      metadata:
+        category: analytics
+
+    - id: doculens
+      name: DocuLens
+      description: AI document search - upload PDF/DOCX/TXT/MD files, chunk and embed them into Informix vector search, and ask questions answered by an LLM.
+      version: "1.0.0"
+      type: demo 
+      configuration_file: applications/DocuLens/configuration.yaml
+      editable_files:
+        - applications/DocuLens/configuration.yaml
+        - applications/DocuLens/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/DocuLens/docker-compose.yaml
+        primary_service: doculens
+      application_url:             # link shown for deployed instances; ACP fills in the host and the published host port
+        port: 8100                 # container port of the primary service (the web UI)
+        path: /
+        scheme: http
+      metadata:
+        category: demo
+        source: informix-container/apps/DocuLens
+
+    - id: change-request-agent
+      name: Change Request Agent
+      description: Configuration change management with drift detection for Informix hosts over SSH, plus an AI Change Analyst (Google ADK via a LiteLLM proxy).
+      version: "1.0.0"
+      type: ai-application
+      configuration_file: applications/change-request-agent/configuration.yaml
+      editable_files:
+        - applications/change-request-agent/configuration.yaml
+        - applications/change-request-agent/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/change-request-agent/docker-compose.yaml
+        primary_service: cra
+      application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8101)
+        port: 8080                 # container port of the primary service (the web UI)
+        path: /
+        scheme: http
+      metadata:
+        category: change-management
+        source: change-request-agent
+
+    - id: health-check
+      name: Health Check
+      description: Database health checks for Informix over SSH, collected in the background - table page and ROWID limits, extents, disk space and growth forecasts, I/O hot spots, sequential scans and statistics age - with suggestions and trend charts.
+      version: "0.1.0"
+      type: application
+      configuration_file: applications/health-check/configuration.yaml
+      editable_files:
+        - applications/health-check/configuration.yaml
+        - applications/health-check/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/health-check/docker-compose.yaml
+        primary_service: hc
+      application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8102)
+        port: 8080                 # container port of the primary service (the web UI)
+        path: /
+        scheme: http
+      metadata:
+        category: monitoring
+        source: health-check
+
+    - id: schema-analyzer
+      name: Schema Analyzer
+      description: Schema analysis for Informix over SSH (Ingres and Analytics Engine servers can be registered; reading them comes later) - ER diagrams, declared and inferred relationships, missing primary and foreign keys, unindexed foreign keys, duplicate indexes, disabled constraints and other design flaws, with suggested SQL. Optional AI table and column descriptions and design review need an OpenAI API key.
+      version: "0.1.0"
+      type: ai-application
+      configuration_file: applications/schema-analyzer/configuration.yaml
+      editable_files:
+        - applications/schema-analyzer/configuration.yaml
+        - applications/schema-analyzer/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/schema-analyzer/docker-compose.yaml
+        primary_service: sa
+      application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8103)
+        port: 8080                 # container port of the primary service (the web UI)
+        path: /
+        scheme: http
+      metadata:
+        category: database
+        source: schema-analyzer
+
+    - id: local-llm
+      name: Local-LLM
+      description: Claude Code running against local models - Ollama serves the models, LiteLLM exposes them as an Anthropic-compatible API. No Anthropic API key needed.
+      version: "1.0.0"
+      type: prototype
+      configuration_file: applications/local-llm/configuration.yaml
+      editable_files:
+        - applications/local-llm/configuration.yaml
+        - applications/local-llm/docker-compose.yaml
+        - applications/local-llm/files/litellm-config.yaml
+        - applications/local-llm/files/models.conf
+      deployment:
+        method: docker-compose
+        manifest: applications/local-llm/docker-compose.yaml
+        primary_service: litellm
+      application_url:             # LiteLLM API (its root page is the interactive API docs)
+        port: 4000
+        path: /
+        scheme: http
+      metadata:
+        category: ai
+        source: local-llm
+
+    - id: nginx-helm
+      name: nginx-helm 
+      description: Static web server (nginx) that can be deployed end-to-end from public images; use it to try ACP.
+      version: "1.0.0"
+      type: prototype
+      configuration_file: applications/nginx-helm/configuration.yaml
+      editable_files:
+        - applications/nginx-helm/configuration.yaml
+        - applications/nginx-helm/values.yaml
+      deployment:
+        method: helm 
+        chart: applications/nginx-helm/nginx-helm-0.1.0.zip
+        values: applications/nginx-helm/values.yaml
+        primary_service: web
+      metadata:
+        category: demo
+
+
