@@ -26,8 +26,21 @@ services:
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
+    # Docker's default capabilities are all dropped except SETUID, SETGID and KILL: the heartbeat (root, PID 1) needs
+    # them to start the web server as informix and to stop it. It keeps only KILL once the server runs, and the
+    # server (informix) has none. ACP does not allow cap_add, so the three are kept by not dropping them.
     cap_drop:
-      - ALL
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - FSETID
+      - MKNOD
+      - NET_RAW
+      - NET_BIND_SERVICE
+      - SETFCAP
+      - SETPCAP
+      - SYS_CHROOT
+      - AUDIT_WRITE
     networks:
       - acp-net
     # on-failure, not unless-stopped: when the heartbeat is lost the app exits 0 and must stay stopped; a crash
