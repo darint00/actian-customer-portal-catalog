@@ -28,7 +28,7 @@ spec:
       name: S3 Storage
       description: S3 compatible storage service using RustFS
       version: "1.0.1"
-      type: application
+      type: prototype
       configuration_file: applications/s3-storage/configuration.yaml
       editable_files:
         - applications/s3-storage/configuration.yaml
@@ -44,7 +44,7 @@ spec:
       name: Analytics Engine Single Node
       description: Actian Analytics Engine single-node deployment with Spark provider and UDF engine companion services.
       version: "8.0.0"
-      type: application
+      type: prototype
       configuration_file: applications/AnalyticsEngine-SingleNode/configuration.yaml
       editable_files:
         - applications/AnalyticsEngine-SingleNode/configuration.yaml
