@@ -18,6 +18,7 @@ services:
       # AI Gateway, the app logs and shows that the key needs to be updated in the AI Gateway.
       AI_GATEWAY_URL: ""          # blank = http://ai-gateway:8080 (AI Settings parameter)
       SA_AI_TIMEOUT_SECONDS: ""   # blank = 180
+      SA_AI_CHECK_SECONDS: "15"   # key check with the AI Gateway; blank = 15 (5-3600)
       # Heartbeat: Schema Analyzer runs only with a heartbeat to the Customer Portal that deployed it (spec.heartbeat in
       # configuration.yaml). ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE,
       # ACP_HEARTBEAT_INTERVAL and ACP_HEARTBEAT_MAX_MISSED at deploy time; do not set them here.

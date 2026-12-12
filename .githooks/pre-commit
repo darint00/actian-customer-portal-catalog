@@ -1,7 +1,8 @@
 #!/bin/sh
-# Stamps the catalog version on every commit: `metadata.version` in catalog.yaml becomes the commit time in UTC,
-# year.month.day-HHMMSS (e.g. 2026.12.11-235301), so a newer catalog always has a higher version in the Customer Portal.
-# UTC, so commits made in different time zones still sort in order.
+# Stamps the catalog version on every commit: `metadata.version` in catalog.yaml becomes the commit time in CST
+# (UTC-6), year.month.day-HHMMSS (e.g. 2026.12.11-175301), so a newer catalog always has a higher version in the
+# Customer Portal. Fixed CST all year (TZ=CST6, no daylight saving), so the clock never repeats an hour and versions
+# from any machine, whatever its own time zone, still sort in order.
 # Enable once per clone:  git config core.hooksPath .githooks
 set -eu
 f=catalog.yaml
@@ -14,7 +15,7 @@ if ! git show ":$f" | grep -q '^  version:'; then
   echo "pre-commit: $f has no metadata.version line (two-space indented 'version:' under metadata); not committing." >&2
   exit 1
 fi
-new=$(date -u +%Y.%m.%d-%H%M%S)
+new=$(TZ=CST6 date +%Y.%m.%d-%H%M%S)
 
 # Change only the version line: in the index (what is committed) and in the working file (so they stay the same).
 # Other unstaged edits in catalog.yaml stay unstaged.

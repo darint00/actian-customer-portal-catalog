@@ -96,6 +96,12 @@ spec:
               min: 10
               max: 1800
               description: Longest wait for one AI request (blank keeps 180)
+            - name: AI Key Check Interval (seconds)
+              target: SA_AI_CHECK_SECONDS
+              type: number
+              min: 5
+              max: 3600
+              description: How often the app checks its key with the AI Gateway, so a key removed or rejected there shows here (blank keeps 15)
         credential_settings:
           title: Credentials
           collapsible: true
