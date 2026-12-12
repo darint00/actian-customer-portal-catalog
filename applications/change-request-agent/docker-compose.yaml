@@ -6,16 +6,18 @@ services:
     image: change-request-agent:latest
     environment:
       TZ: "UTC"                   # daily collection runs in this time zone (Time Zone parameter)
-      LITELLM_BASE_URL: ""        # Change Analyst: OpenAI-compatible LiteLLM proxy; blank disables the analyst
-      CRA_AGENT_MODEL: ""         # Change Analyst: model_name from the LiteLLM config (must support tool calling)
+      # Change Analyst: through the AI Gateway on acp-net. The agent registers there under ACP_INSTANCE and stores the
+      # key it is issued (encrypted, in cra-data); no AI key is configured here. Until an administrator adds this
+      # application's provider API key in the AI Gateway, the app shows that the key needs to be updated there.
+      AI_GATEWAY_URL: ""          # blank = http://ai-gateway:8080 (Change Analyst parameter)
+      CRA_AI_CHECK_SECONDS: "15"  # key check with the AI Gateway; blank = 15 (5-3600)
       CRA_LOG_LEVEL: "info"
       CRA_COOKIE_SECURE: "false"  # set "true" when served over HTTPS
       # Heartbeat: the agent runs only with a heartbeat to the Customer Portal that deployed it (spec.heartbeat in
       # configuration.yaml). ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE,
       # ACP_HEARTBEAT_INTERVAL and ACP_HEARTBEAT_MAX_MISSED at deploy time; do not set them here.
       # Secrets from configuration.yaml, supplied at deploy time. Blank keeps the app's default:
-      # no analyst key / admin password "admin" (change forced at first sign-in) / key generated in /data/secret.key.
-      LITELLM_API_KEY: "${LITELLM_API_KEY:-}"
+      # admin password "admin" (change forced at first sign-in) / key generated in /data/secret.key.
       CRA_ADMIN_PASSWORD: "${CRA_ADMIN_PASSWORD:-}"
       CRA_SECRET_KEY: "${CRA_SECRET_KEY:-}"
     ports:

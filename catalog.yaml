@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.11-211527"
+  version: "2026.12.11-234509"
 
 spec:
   applications:
@@ -79,7 +79,7 @@ spec:
 
     - id: change-request-agent
       name: Change Request Agent
-      description: Configuration change management with drift detection for Informix hosts over SSH, plus an AI Change Analyst (Google ADK via a LiteLLM proxy).
+      description: Configuration change management with drift detection for Informix hosts over SSH, plus an AI Change Analyst (Google ADK through the AI Gateway).
       version: "1.0.0"
       type: ai-application
       configuration_file: applications/change-request-agent/configuration.yaml

@@ -1,7 +1,7 @@
 # Index Advisor: Informix index recommendations from the SQL that actually runs. It collects SQLTRACE history over SSH
 # (dbaccess against sysmaster), normalizes and parses the statements, reads schemas and indexes, and scores candidate
 # indexes deterministically. It never creates or drops an index and never changes SQLTRACE without a DBA's approval.
-# Optional AI explanations go through a LiteLLM proxy. One Go binary with the web UI embedded. Source: index-advisor.
+# Optional AI explanations go through the AI Gateway. One Go binary with the web UI embedded. Source: index-advisor.
 # For now the image is built locally on the target Docker host (later it will come from a registry; then change image:):
 #   cd index-advisor && ./build.sh     # -> index-advisor:latest and index-advisor:<VERSION>
 services:
@@ -13,13 +13,13 @@ services:
       IA_LOG_LEVEL: "info"
       IA_COOKIE_SECURE: "false"   # set "true" when served over HTTPS
       IA_DEMO: "false"            # "true" adds a clearly labelled simulated Informix instance with synthetic data
-      # AI (optional): supplied at deploy time from the LITELLM_API_KEY secret; never hard-code it here. Only normalized
-      # SQL, schema metadata and computed statistics are sent, never row data or host variable values. Without a key
-      # every deterministic feature still works.
-      LITELLM_API_KEY: "${LITELLM_API_KEY:-}"
-      LITELLM_BASE_URL: ""        # blank = http://litellm:4000 (the Local-LLM app's LiteLLM on acp-net)
-      IA_AI_MODEL: ""             # blank = gpt-4o-mini (a model name LiteLLM routes)
+      # AI (optional): through the AI Gateway on acp-net. The app registers there under ACP_INSTANCE and stores the key
+      # it is issued (encrypted, in ia-data); no AI key is configured here. Only normalized SQL, schema metadata and
+      # computed statistics are sent, never row data or host variable values. Until an administrator adds this
+      # application's provider API key in the AI Gateway, the app shows that the key needs to be updated there.
+      AI_GATEWAY_URL: ""          # blank = http://ai-gateway:8080 (AI Settings parameter)
       IA_AI_TIMEOUT_SECONDS: ""   # blank = 180
+      IA_AI_CHECK_SECONDS: "15"   # key check with the AI Gateway; blank = 15 (5-3600)
       # Heartbeat: ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE, ACP_HEARTBEAT_INTERVAL and
       # ACP_HEARTBEAT_MAX_MISSED at deploy time; do not set them here.
       IA_ADMIN_PASSWORD: "${IA_ADMIN_PASSWORD:-}"

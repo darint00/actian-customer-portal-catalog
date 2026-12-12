@@ -3,13 +3,15 @@ kind: ApplicationConfiguration
 spec:
   application:
     name: Index Advisor
-  secrets:                       # names only; values are entered at deploy time and never stored
-    - name: LITELLM_API_KEY
-      required: false            # AI explanations only; collection, analysis and recommendations work without it
-      description: LiteLLM proxy key for optional AI explanations. Only normalized SQL, schema metadata and computed statistics are sent, never row data or host variable values
-  model:
-    provider: litellm
-    id: gpt-4o-mini              # informational; the app reads IA_AI_MODEL (AI Settings below)
+  # AI goes through the AI Gateway (installed first if missing, see requires): no AI key is entered here. At its first start Index Advisor
+  # registers with the gateway under its instance name and stores the key it is issued. AI explanations work once an
+  # administrator adds the provider API key for this application in the AI Gateway (Applications); until then the app
+  # says the key needs to be updated in the AI Gateway. Only normalized SQL, schema metadata and computed statistics
+  # are sent, never row data or host variable values. Collection, analysis and recommendations work without AI.
+  requires:                      # installed first (catalog defaults) when the Docker environment has no AI Gateway yet
+    - app: ai-gateway
+      instance: ai-gateway
+      reason: AI explanations of statements and recommendations
   # Index Advisor must check in with the Customer Portal that deployed it, or it stops itself (and it does not start at all
   # without the heartbeat settings ACP injects). The Customer Portal Heartbeat parameters below override these per deployment.
   heartbeat:
@@ -83,16 +85,12 @@ spec:
         ai_settings:
           title: AI Settings
           collapsible: true
-          description: The LiteLLM key is entered with the deployment secrets. Administrators can also turn AI off in the app (Application Settings).
+          description: AI goes through the AI Gateway, where an administrator sets this application's provider model (it must support JSON output) and provider API key. No AI key is entered here. Administrators can also turn AI off in the app (Application Settings).
           items:
-            - name: LiteLLM Base URL
-              target: LITELLM_BASE_URL
+            - name: AI Gateway URL
+              target: AI_GATEWAY_URL
               type: text
-              description: LiteLLM proxy (or other OpenAI-compatible) endpoint (blank keeps http://litellm:4000)
-            - name: AI Model
-              target: IA_AI_MODEL
-              type: text
-              description: Model name LiteLLM routes; it must support JSON output (blank keeps gpt-4o-mini)
+              description: The AI Gateway on the Customer Portal network (blank keeps http://ai-gateway:8080)
             - name: Demo Mode
               target: IA_DEMO
               type: select
@@ -106,6 +104,12 @@ spec:
               min: 10
               max: 1800
               description: Longest wait for one AI request (blank keeps 180)
+            - name: AI Key Check Interval (seconds)
+              target: IA_AI_CHECK_SECONDS
+              type: number
+              min: 5
+              max: 3600
+              description: How often the app checks its key with the AI Gateway, so a key removed or rejected there shows here (blank keeps 15)
         credential_settings:
           title: Credentials
           collapsible: true

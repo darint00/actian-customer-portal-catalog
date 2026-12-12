@@ -3,6 +3,15 @@ kind: ApplicationConfiguration
 spec:
   application:
     name: Change Request Agent
+  # The Change Analyst goes through the AI Gateway (installed first if missing, see requires): no AI key is entered here.
+  # At its first start the agent registers with the gateway under its instance name and stores the key it is issued.
+  # The analyst works once an administrator sets this application's provider model (it must support tool calling) and
+  # provider API key in the AI Gateway (Applications); until then the app says the key needs to be updated there.
+  # Change requests, drift detection and collection work without AI.
+  requires:                      # installed first (catalog defaults) when the Docker environment has no AI Gateway yet
+    - app: ai-gateway
+      instance: ai-gateway
+      reason: the Change Analyst
   # The agent must check in with the Customer Portal that deployed it, or it stops itself (and it does not start at all
   # without the heartbeat settings ACP injects). The Customer Portal Heartbeat parameters below override these per deployment.
   heartbeat:
@@ -76,20 +85,18 @@ spec:
         analyst_settings:
           title: Change Analyst (AI)
           collapsible: true
-          description: The analyst is enabled when both the LiteLLM URL and the model are set.
+          description: The analyst goes through the AI Gateway, where an administrator sets this application's provider model (it must support tool calling) and provider API key. No AI key is entered here.
           items:
-            - name: LiteLLM Base URL
-              target: LITELLM_BASE_URL
+            - name: AI Gateway URL
+              target: AI_GATEWAY_URL
               type: text
-              description: e.g. http://litellm:4000 or https://litellm.example.internal (blank disables the analyst)
-            - name: Agent Model
-              target: CRA_AGENT_MODEL
-              type: text
-              description: A model_name defined in your LiteLLM config; it must support tool (function) calling
-            - name: LITELLM_API_KEY
-              type: secret
-              required: false
-              description: LiteLLM virtual key, sent as "Authorization Bearer" (blank sends none)
+              description: The AI Gateway on the Customer Portal network (blank keeps http://ai-gateway:8080)
+            - name: AI Key Check Interval (seconds)
+              target: CRA_AI_CHECK_SECONDS
+              type: number
+              min: 5
+              max: 3600
+              description: How often the app checks its key with the AI Gateway, so a key removed or rejected there shows here (blank keeps 15)
         credential_settings:
           title: Credentials
           collapsible: true
