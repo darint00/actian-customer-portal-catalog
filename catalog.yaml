@@ -2,9 +2,9 @@
 apiVersion: acp/v1
 kind: ApplicationCatalog
 metadata:
-  name: control-plane-catalog
+  name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "1.0.0"
+  version: "2026.12.12-005731"
 
 spec:
   applications:
