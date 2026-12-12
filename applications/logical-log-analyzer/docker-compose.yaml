@@ -1,0 +1,67 @@
+# Logical Log Analyzer: reads Informix logical logs with onlog (read-only) for an audit trail of inserts, updates and
+# deletes, transaction throughput and incident correlation. Works on Informix database servers over SSH (onstat, onlog,
+# dbaccess), with an optional AI incident summary through the AI Gateway. One Go binary with the web UI embedded. Source: logical-log-analyzer.
+# For now the image is built locally on the target Docker host (later it will come from a registry such as Docker Hub;
+# then change image: to the registry name):
+#   cd logical-log-analyzer && ./build.sh     # -> logical-log-analyzer:latest and logical-log-analyzer:<VERSION>
+services:
+  lla:
+    image: logical-log-analyzer:latest
+    pull_policy: never            # local image only; remove when the image is published to a registry
+    environment:
+      TZ: "UTC"                   # time zone shown in the UI (Time Zone parameter)
+      LLA_LOG_LEVEL: "info"
+      LLA_COOKIE_SECURE: "false"   # set "true" when served over HTTPS
+      # AI: through the AI Gateway on acp-net. The app registers there under ACP_INSTANCE and stores the key it is
+      # issued (encrypted, in lla-data); no AI key is configured here.
+      # Sent to AI (incident summaries only): the incident's title, window and notes and facts computed from the log
+      # (counts, rates, spikes, table and user names). Row values only if an admin enables it in the app. Until an administrator adds this application's provider API key in the
+      # AI Gateway, the app logs and shows that the key needs to be updated in the AI Gateway.
+      AI_GATEWAY_URL: ""          # blank = http://ai-gateway:8080 (AI Settings parameter)
+      LLA_AI_TIMEOUT_SECONDS: ""   # blank = 180
+      LLA_AI_CHECK_SECONDS: "15"   # key check with the AI Gateway; blank = 15 (5-3600)
+      # Heartbeat: Logical Log Analyzer runs only with a heartbeat to the Customer Portal that deployed it (spec.heartbeat in
+      # configuration.yaml). ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE,
+      # ACP_HEARTBEAT_INTERVAL and ACP_HEARTBEAT_MAX_MISSED at deploy time; do not set them here.
+      # Secrets from configuration.yaml, supplied at deploy time. Blank keeps the app's default:
+      # admin password "admin" (change forced at first sign-in) / key generated in /data/secret.key.
+      LLA_ADMIN_PASSWORD: "${LLA_ADMIN_PASSWORD:-}"
+      LLA_SECRET_KEY: "${LLA_SECRET_KEY:-}"
+    ports:
+      - "${WEB_PORT:-8107}:8080"  # web UI and API (container port 8080); host port set by the Web Port parameter
+    volumes:
+      - lla-data:/data             # SQLite database and, if generated, the credential key
+    # Same hardening as run.sh (ACP adds no-new-privileges itself). The image's HEALTHCHECK runs `lla healthcheck`.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    # Docker's default capabilities are all dropped except SETUID, SETGID and KILL: the heartbeat (root, PID 1) needs
+    # them to start the web server as informix and to stop it. It keeps only KILL once the server runs, and the
+    # server (informix) has none. ACP does not allow cap_add, so the three are kept by not dropping them.
+    cap_drop:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - FSETID
+      - MKNOD
+      - NET_RAW
+      - NET_BIND_SERVICE
+      - SETFCAP
+      - SETPCAP
+      - SYS_CHROOT
+      - AUDIT_WRITE
+    networks:
+      - acp-net
+    # on-failure, not unless-stopped: when the heartbeat is lost the app exits 0 and must stay stopped; a crash
+    # (non-zero exit) is still restarted. (ACP also enforces this for heartbeat services.)
+    restart: on-failure
+
+volumes:
+  lla-data:
+
+networks:
+  acp-net:
+    # The Actian Customer Portal's own network (created by actian-control-plane/run.sh). It must exist on the Docker host
+    # before deploying; `docker compose up` fails otherwise. Declared under permissions.networks in configuration.yaml.
+    external: true
+    name: acp-net

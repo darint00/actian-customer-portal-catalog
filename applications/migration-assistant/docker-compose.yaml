@@ -1,0 +1,67 @@
+# Migration Assistant: assesses migrations to Informix (upgrades of older Informix, and Ingres, PostgreSQL, SQL Server, Oracle and
+# Db2 DDL) and generates reviewed-by-you migration scripts. Reads Informix sources read-only over SSH (dbschema, dbaccess),
+# with optional AI features through the AI Gateway. One Go binary with the web UI embedded. Source: migration-assistant.
+# For now the image is built locally on the target Docker host (later it will come from a registry such as Docker Hub;
+# then change image: to the registry name):
+#   cd migration-assistant && ./build.sh     # -> migration-assistant:latest and migration-assistant:<VERSION>
+services:
+  mig:
+    image: migration-assistant:latest
+    pull_policy: never            # local image only; remove when the image is published to a registry
+    environment:
+      TZ: "UTC"                   # time zone shown in the UI (Time Zone parameter)
+      MIG_LOG_LEVEL: "info"
+      MIG_COOKIE_SECURE: "false"   # set "true" when served over HTTPS
+      # AI: through the AI Gateway on acp-net. The app registers there under ACP_INSTANCE and stores the key it is
+      # issued (encrypted, in mig-data); no AI key is configured here.
+      # Sent to AI only when a user starts an AI conversion: the text of each chosen routine/trigger/view, the rule findings
+      # on it and the column names and types of the tables it references (no data rows). Until an administrator adds this application's provider API key in the
+      # AI Gateway, the app logs and shows that the key needs to be updated in the AI Gateway.
+      AI_GATEWAY_URL: ""          # blank = http://ai-gateway:8080 (AI Settings parameter)
+      MIG_AI_TIMEOUT_SECONDS: ""   # blank = 180
+      MIG_AI_CHECK_SECONDS: "15"   # key check with the AI Gateway; blank = 15 (5-3600)
+      # Heartbeat: Migration Assistant runs only with a heartbeat to the Customer Portal that deployed it (spec.heartbeat in
+      # configuration.yaml). ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE,
+      # ACP_HEARTBEAT_INTERVAL and ACP_HEARTBEAT_MAX_MISSED at deploy time; do not set them here.
+      # Secrets from configuration.yaml, supplied at deploy time. Blank keeps the app's default:
+      # admin password "admin" (change forced at first sign-in) / key generated in /data/secret.key.
+      MIG_ADMIN_PASSWORD: "${MIG_ADMIN_PASSWORD:-}"
+      MIG_SECRET_KEY: "${MIG_SECRET_KEY:-}"
+    ports:
+      - "${WEB_PORT:-8109}:8080"  # web UI and API (container port 8080); host port set by the Web Port parameter
+    volumes:
+      - mig-data:/data             # SQLite database and, if generated, the credential key
+    # Same hardening as run.sh (ACP adds no-new-privileges itself). The image's HEALTHCHECK runs `mig healthcheck`.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    # Docker's default capabilities are all dropped except SETUID, SETGID and KILL: the heartbeat (root, PID 1) needs
+    # them to start the web server as informix and to stop it. It keeps only KILL once the server runs, and the
+    # server (informix) has none. ACP does not allow cap_add, so the three are kept by not dropping them.
+    cap_drop:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - FSETID
+      - MKNOD
+      - NET_RAW
+      - NET_BIND_SERVICE
+      - SETFCAP
+      - SETPCAP
+      - SYS_CHROOT
+      - AUDIT_WRITE
+    networks:
+      - acp-net
+    # on-failure, not unless-stopped: when the heartbeat is lost the app exits 0 and must stay stopped; a crash
+    # (non-zero exit) is still restarted. (ACP also enforces this for heartbeat services.)
+    restart: on-failure
+
+volumes:
+  mig-data:
+
+networks:
+  acp-net:
+    # The Actian Customer Portal's own network (created by actian-control-plane/run.sh). It must exist on the Docker host
+    # before deploying; `docker compose up` fails otherwise. Declared under permissions.networks in configuration.yaml.
+    external: true
+    name: acp-net
