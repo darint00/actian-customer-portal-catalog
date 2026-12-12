@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.12-094317"
+  version: "2026.12.12-133934"
 
 spec:
   applications:
@@ -181,6 +181,27 @@ spec:
       metadata:
         category: database
         source: informix-workload
+
+    - id: informix-workload-new
+      name: Informix Workload (Go)
+      description: Informix workload generator in Go - schema design and sizing, parallel load, multi-user OLTP runs with live metrics and run comparison; small image with the IfxGo driver.
+      version: "0.1.0"
+      type: application
+      configuration_file: applications/informix-workload-new/configuration.yaml
+      editable_files:
+        - applications/informix-workload-new/configuration.yaml
+        - applications/informix-workload-new/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/informix-workload-new/docker-compose.yaml
+        primary_service: iwln
+      application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8113)
+        port: 8080
+        path: /
+        scheme: http
+      metadata:
+        category: database
+        source: informix-workload-new
 
     - id: logical-log-analyzer
       name: Logical Log Analyzer
