@@ -3,10 +3,14 @@ kind: ApplicationConfiguration
 spec:
   application:
     name: Schema Analyzer
-  # AI goes through the AI Gateway (deploy it too): no AI key is entered here. At its first start Schema Analyzer
+  # AI goes through the AI Gateway (installed first if missing, see requires): no AI key is entered here. At its first start Schema Analyzer
   # registers with the gateway under its instance name and stores the key it is issued. AI works once an administrator
   # adds the provider API key for this application in the AI Gateway (Applications); until then the app says the key
   # needs to be updated in the AI Gateway. The ER diagram and rule checks work without AI.
+  requires:                      # installed first (catalog defaults) when the Docker environment has no AI Gateway yet
+    - app: ai-gateway
+      instance: ai-gateway
+      reason: AI descriptions and design reviews
   # Schema Analyzer must check in with the Customer Portal that deployed it, or it stops itself (and it does not start at all
   # without the heartbeat settings ACP injects). The Customer Portal Heartbeat parameters below override these per deployment.
   heartbeat:
