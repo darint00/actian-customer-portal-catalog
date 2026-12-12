@@ -182,6 +182,27 @@ spec:
         category: database
         source: informix-workload
 
+    - id: ai-gateway
+      name: AI Gateway
+      description: One controlled route to AI providers for the other applications - LiteLLM behind a Squid allowlist, a key and model per application, managed in a web UI.
+      version: "0.1.0"
+      type: service
+      configuration_file: applications/ai-gateway/configuration.yaml
+      editable_files:
+        - applications/ai-gateway/configuration.yaml
+        - applications/ai-gateway/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/ai-gateway/docker-compose.yaml
+        primary_service: ai-gateway
+      application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8106)
+        port: 8080
+        path: /
+        scheme: http
+      metadata:
+        category: ai
+        source: ai-gateway
+
     - id: local-llm
       name: Local-LLM
       description: Claude Code running against local models - Ollama serves the models, LiteLLM exposes them as an Anthropic-compatible API. No Anthropic API key needed.

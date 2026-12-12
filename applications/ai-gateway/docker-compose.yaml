@@ -1,0 +1,106 @@
+# AI Gateway: one controlled route from Customer Portal applications to AI providers. Source: ai-gateway.
+#   ai-gateway  web UI, application registration and a key-checking proxy (OpenAI-compatible /v1). Each application has
+#               its own AI Gateway key and model name; requests are forwarded to LiteLLM with LiteLLM's master key.
+#   litellm     LiteLLM, configured by the gateway (gw-config volume). Internal network only: no route out.
+#   squid       the only way out: HTTPS (CONNECT to port 443) to the hosts of the providers in use, nothing else.
+# Applications on acp-net reach the gateway at http://ai-gateway:8080.
+# For now the images are built locally on the target Docker host (later they will come from a registry):
+#   cd ai-gateway && ./build.sh     # -> ai-gateway, ai-gateway-litellm and ai-gateway-squid, :latest and :<VERSION>
+services:
+  ai-gateway:
+    image: ai-gateway:latest
+    pull_policy: never            # local image only; remove when the image is published to a registry
+    environment:
+      TZ: "UTC"                   # time zone shown in the UI (Time Zone parameter)
+      GW_LOG_LEVEL: "info"
+      GW_COOKIE_SECURE: "false"   # set "true" when served over HTTPS
+      GW_LITELLM_URL: "http://litellm:4000"
+      # Heartbeat: the gateway runs only with a heartbeat to the Customer Portal that deployed it (spec.heartbeat in
+      # configuration.yaml). ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE,
+      # ACP_HEARTBEAT_INTERVAL and ACP_HEARTBEAT_MAX_MISSED at deploy time; do not set them here.
+      # Secrets from configuration.yaml, supplied at deploy time. Blank keeps the app's default:
+      # admin password "admin" (change forced at first sign-in) / key generated in /data/secret.key.
+      GW_ADMIN_PASSWORD: "${GW_ADMIN_PASSWORD:-}"
+      GW_SECRET_KEY: "${GW_SECRET_KEY:-}"
+    ports:
+      - "${WEB_PORT:-8106}:8080"  # web UI and API (container port 8080); host port set by the Web Port parameter
+    volumes:
+      - gw-data:/data             # SQLite database (applications, encrypted provider keys, users) and, if generated, the key
+      - gw-config:/config         # generated litellm/config.yaml (mode 0600) and squid/squid.conf
+    # Same hardening as run.sh (ACP adds no-new-privileges itself). The image's HEALTHCHECK runs `gw healthcheck`.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    # Docker's default capabilities are all dropped except SETUID, SETGID and KILL: the heartbeat (root, PID 1) needs
+    # them to start the web server as informix and to stop it. It keeps only KILL once the server runs, and the
+    # server (informix) has none. ACP does not allow cap_add, so the three are kept by not dropping them.
+    cap_drop:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - FSETID
+      - MKNOD
+      - NET_RAW
+      - NET_BIND_SERVICE
+      - SETFCAP
+      - SETPCAP
+      - SYS_CHROOT
+      - AUDIT_WRITE
+    networks:
+      - acp-net                   # applications register and send AI requests here
+      - internal                  # LiteLLM
+    depends_on:
+      - litellm
+    # on-failure, not unless-stopped: when the heartbeat is lost the app exits 0 and must stay stopped; a crash
+    # (non-zero exit) is still restarted. (ACP also enforces this for heartbeat services.)
+    restart: on-failure
+
+  litellm:
+    image: ai-gateway-litellm:latest
+    pull_policy: never
+    environment:
+      # Every provider call goes through Squid; LiteLLM has no other route out (the internal network has no gateway).
+      HTTPS_PROXY: "http://squid:3128"
+      HTTP_PROXY: "http://squid:3128"
+      NO_PROXY: "localhost,127.0.0.1,ai-gateway"
+    volumes:
+      - gw-config:/config:ro      # reads litellm/config.yaml (written by the gateway; restarted when it changes)
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,size=256m
+    cap_drop:
+      - ALL
+    networks:
+      - internal
+    depends_on:
+      - squid
+    restart: on-failure
+
+  squid:
+    image: ai-gateway-squid:latest
+    pull_policy: never
+    volumes:
+      - gw-config:/config:ro      # reads squid/squid.conf (written by the gateway; reloaded when it changes)
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    networks:
+      - internal                  # LiteLLM's only way out
+      - egress                    # the internet (HTTPS to allowlisted provider hosts only)
+    restart: on-failure
+
+volumes:
+  gw-data:
+  gw-config:
+
+networks:
+  acp-net:
+    # The Actian Customer Portal's own network (created by actian-control-plane/run.sh). It must exist on the Docker host
+    # before deploying; `docker compose up` fails otherwise. Declared under permissions.networks in configuration.yaml.
+    external: true
+    name: acp-net
+  internal:
+    internal: true                # no route out of the Docker host
+  egress: {}
