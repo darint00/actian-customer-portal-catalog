@@ -1,34 +1,40 @@
-# Informix Workload: Informix workload generator and stress tester. It designs realistic schemas (sizes, data types,
-# keys, indexes, fragmentation), loads them, and drives configurable multi-user OLTP/batch workloads from the container
-# or from a remote agent over SSH. It shows live throughput, latency, locks, logs and onstat metrics and compares runs.
-# It only drops objects it created itself and never drops a database. One container: FastAPI + IfxPy on the HCL
-# Informix Client SDK, serving the API and the web UI, under iwl-heartbeat (Customer Portal heartbeat). Source: informix-workload.
-# For now the image is built locally on the target Docker host (later it will come from a registry; then change image:):
-#   cd informix-workload && scripts/fetch-csdk.sh && ./build.sh     # -> informix-workload:latest and informix-workload:<VERSION>
+# Informix Workload: Informix workload generator - schema design and sizing, parallel load, multi-user OLTP runs with
+# live metrics, history and comparison. One Go binary with the web UI embedded; it connects to Informix with the
+# OpenInformix IfxGo driver over the Client SDK's CLI library (in the image), and optionally runs onstat over SSH.
+# Source: informix-workload (Go; it replaced the Python version in 2.0.0).
+# For now the image is built locally on the target Docker host (later it will come from a registry such as Docker Hub;
+# then change image: to the registry name):
+#   cd informix-workload && ./build.sh     # -> informix-workload:latest and informix-workload:<VERSION>
 services:
-  iwl:
-    image: informix-workload:1.0.0
+  iwln:
+    image: informix-workload:latest
     pull_policy: never            # local image only; remove when the image is published to a registry
     environment:
-      IWL_DATA_DIR: /data
-      IWL_LOG_LEVEL: "INFO"
-      IWL_COOKIE_SECURE: "false"  # set "true" when served over HTTPS
-      IWL_SESSION_HOURS: "12"
-      IWL_ADMIN_USER: "admin"
-      # Supplied at deploy time from the credential secrets; never hard-code them here.
-      IWL_ADMIN_PASSWORD: "${IWL_ADMIN_PASSWORD:-}"
-      IWL_SECRET_KEY: "${IWL_SECRET_KEY:-}"
-      # Heartbeat: ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE and the interval settings
-      # at deploy time; do not set them here. iwl-heartbeat keeps the token from the app process.
+      TZ: "UTC"                   # time zone shown in the UI (Time Zone parameter)
+      IWLN_LOG_LEVEL: "info"
+      IWLN_COOKIE_SECURE: "false"   # set "true" when served over HTTPS (Secure Cookies parameter)
+      IWLN_ADMIN_USER: "admin"      # first administrator's user name, used only when the database is new (Admin User parameter)
+      IWLN_SESSION_TTL_MINUTES: "480"   # a sign-in lasts at most this long (Session Lifetime parameter)
+      IWLN_SESSION_IDLE_MINUTES: "60"   # signed out after this long without activity (Idle Timeout parameter)
+      # On stop or redeploy the app stops running workloads cleanly (users commit and disconnect, up to 30 s); the
+      # heartbeat gives it 45 s before killing it, inside Docker's stop_grace_period below.
+      IWLN_HEARTBEAT_STOP_GRACE: "45"
+      # Heartbeat: Informix Workload runs only with a heartbeat to the Customer Portal that deployed it (spec.heartbeat in
+      # configuration.yaml). ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE,
+      # ACP_HEARTBEAT_INTERVAL and ACP_HEARTBEAT_MAX_MISSED at deploy time; do not set them here.
+      # Secrets from configuration.yaml, supplied at deploy time. Blank keeps the app's default:
+      # admin password "admin" (change forced at first sign-in) / key generated in /data/secret.key.
+      IWLN_ADMIN_PASSWORD: "${IWLN_ADMIN_PASSWORD:-}"
+      IWLN_SECRET_KEY: "${IWLN_SECRET_KEY:-}"
     ports:
       - "${WEB_PORT:-8105}:8080"  # web UI and API (container port 8080); host port set by the Web Port parameter
     volumes:
-      - iwl-data:/data            # SQLite store (connections, configurations, run history and metrics) and the credential key
+      - iwln-data:/data             # SQLite database (workloads, runs, metrics) and, if generated, the credential key
+    # Same hardening as run.sh (ACP adds no-new-privileges itself). The image's HEALTHCHECK runs `iwln healthcheck`.
+    stop_grace_period: 60s        # see IWLN_HEARTBEAT_STOP_GRACE: running workloads stop cleanly
     read_only: true
     tmpfs:
-      - /tmp:rw,noexec,nosuid,size=64m
-    shm_size: 256m                # workload worker processes
-    stop_grace_period: 120s       # running workloads stop gracefully: users commit and disconnect
+      - /tmp:rw,noexec,nosuid,size=16m
     # Docker's default capabilities are all dropped except SETUID, SETGID and KILL: the heartbeat (root, PID 1) needs
     # them to start the web server as informix and to stop it. It keeps only KILL once the server runs, and the
     # server (informix) has none. ACP does not allow cap_add, so the three are kept by not dropping them.
@@ -45,14 +51,17 @@ services:
       - SYS_CHROOT
       - AUDIT_WRITE
     networks:
-      - acp-net                   # reaches Informix servers (containers) on the Actian Customer Portal network
-    # on-failure, not unless-stopped: when the heartbeat is lost the app exits 0 and must stay stopped.
+      - acp-net
+    # on-failure, not unless-stopped: when the heartbeat is lost the app exits 0 and must stay stopped; a crash
+    # (non-zero exit) is still restarted. (ACP also enforces this for heartbeat services.)
     restart: on-failure
 
 volumes:
-  iwl-data:
+  iwln-data:
 
 networks:
   acp-net:
+    # The Actian Customer Portal's own network (created by actian-control-plane/run.sh). It must exist on the Docker host
+    # before deploying; `docker compose up` fails otherwise. Declared under permissions.networks in configuration.yaml.
     external: true
     name: acp-net

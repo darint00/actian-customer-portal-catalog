@@ -3,20 +3,19 @@ kind: ApplicationConfiguration
 spec:
   application:
     name: Informix Workload
-  # Informix Workload must check in with the Customer Portal that deployed it, or it stops itself (and it does
-  # not start at all without the heartbeat settings ACP injects). The Customer Portal Heartbeat parameters below
-  # override these per deployment.
+  # Informix Workload must check in with the Customer Portal that deployed it, or it stops itself (and it does not start at all
+  # without the heartbeat settings ACP injects). The Customer Portal Heartbeat parameters below override these per deployment.
   heartbeat:
-    # Startup / restart: every time the container starts (deploy, Start/restart, e.g. after the Customer Portal was down
-    # and the app stopped itself), until the first successful heartbeat.
+    # Startup / restart: every time the container starts (deploy, Start/restart, e.g. after the Customer Portal was down and
+    # the app stopped itself), until the first successful heartbeat.
     startup_interval_seconds: 5  # seconds between attempts
     startup_max_missed: 12       # failed attempts before the app gives up and stops (12 x 5s = 1 minute)
     # Normal: from the first successful heartbeat on.
     interval_seconds: 10         # seconds between heartbeats
-    max_missed: 5                # consecutive missed heartbeats before the container stops (running workloads stop cleanly)
+    max_missed: 5                # consecutive missed heartbeats before the container stops
   permissions:                   # exceptions to ACP's default manifest policy; honoured only from this catalog file
     networks:                    # joins the Actian Customer Portal network (external, created by ACP's run.sh)
-      - acp-net                  # to reach Informix containers there
+      - acp-net
   Parameters:
     Settings:
       title: General Settings
@@ -27,37 +26,55 @@ spec:
           collapsible: true
           items:
             - name: Web Port (8105)
-              target: services.iwl.ports.WEB_PORT    # fills ${WEB_PORT:-8105}
+              target: services.iwln.ports.WEB_PORT    # fills ${WEB_PORT:-8105}
               type: number
               min: 1
               max: 65535
               description: Host port for the web UI (blank keeps 8105)
+            - name: Time Zone
+              target: TZ
+              type: text
+              description: IANA time zone shown in the UI, e.g. America/Chicago (blank keeps UTC)
             - name: Log Level
-              target: IWL_LOG_LEVEL
+              target: IWLN_LOG_LEVEL
               type: select
               items:
-                - {name: INFO, title: Info}
-                - {name: DEBUG, title: Debug}
-                - {name: WARNING, title: Warning}
-                - {name: ERROR, title: Error}
+                - {name: info, title: Info}
+                - {name: debug, title: Debug}
+                - {name: warn, title: Warning}
+                - {name: error, title: Error}
               description: Server log level
+        sign_in_settings:
+          title: Sign-in
+          collapsible: true
+          items:
+            - name: Admin User
+              target: IWLN_ADMIN_USER
+              type: text
+              description: User name of the first administrator, created only when the data volume is new (blank keeps admin)
             - name: Secure Cookies
-              target: IWL_COOKIE_SECURE
+              target: IWLN_COOKIE_SECURE
               type: select
               items:
                 - {name: "false", title: "Off (HTTP)"}
                 - {name: "true", title: "On (served over HTTPS)"}
-              description: Mark the session cookie Secure; turn on only when users reach the app over HTTPS
-            - name: Session Hours
-              target: IWL_SESSION_HOURS
+              description: Mark the sign-in cookie Secure. Turn on only when the app is reached over HTTPS, or sign-in stops working
+            - name: Session Lifetime (minutes)
+              target: IWLN_SESSION_TTL_MINUTES
+              type: number
+              min: 5
+              max: 10080
+              description: A sign-in lasts at most this long (blank keeps 480 = 8 hours)
+            - name: Idle Timeout (minutes)
+              target: IWLN_SESSION_IDLE_MINUTES
               type: number
               min: 1
-              max: 168
-              description: Hours before a signed-in session expires (blank keeps 12)
+              max: 1440
+              description: Signed out after this long without activity (blank keeps 60)
         heartbeat_settings:
           title: Customer Portal Heartbeat
           collapsible: true
-          description: Informix Workload checks in with this Customer Portal at a fixed interval and stops its container after too many missed heartbeats in a row, or at once if this Customer Portal no longer knows it. Running workloads are stopped cleanly first. On every start or restart it uses the startup settings until it first reaches the Customer Portal. The URL apps use is set in ACP Settings -> Agent Heartbeat.
+          description: Informix Workload checks in with this Customer Portal at a fixed interval and stops its container after too many missed heartbeats in a row, or at once if this Customer Portal no longer knows it. On every start or restart it uses the startup settings until it first reaches the Customer Portal. The URL apps use is set in ACP Settings -> Agent Heartbeat.
           items:
             - name: Startup Heartbeat Interval (seconds)
               target: ACP_HEARTBEAT_STARTUP_INTERVAL
@@ -87,13 +104,13 @@ spec:
           title: Credentials
           collapsible: true
           items:
-            - name: IWL_ADMIN_PASSWORD
+            - name: IWLN_ADMIN_PASSWORD
               type: secret
               required: false
-              description: Password for the first admin on a NEW data volume only (blank = admin, change forced at first sign-in)
-            - name: IWL_SECRET_KEY
+              description: Password for the first admin on a NEW database only (blank = admin, change forced at first sign-in)
+            - name: IWLN_SECRET_KEY
               type: secret
               required: false
-              description: Fernet key (base64 of 32 bytes, e.g. openssl rand -base64 32 | tr '+/' '-_') that encrypts stored Informix and SSH credentials. Blank generates one in the data volume. Keep it safe; it cannot be rotated yet
+              description: Base64 of 32 bytes (openssl rand -base64 32) to encrypt the stored database passwords and SSH credentials. Blank generates one in the data volume. Keep it safe; it cannot be rotated yet
   settings:
-    data_volume: iwl-data        # informational
+    data_volume: iwln-data         # informational
