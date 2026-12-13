@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.12-164627"
+  version: "2026.12.12-183627"
 
 spec:
   applications:
@@ -185,7 +185,7 @@ spec:
     - id: informix-workload-new
       name: Informix Workload (Go)
       description: Informix workload generator in Go - schema design and sizing, parallel load, multi-user OLTP runs with live metrics and run comparison; small image with the IfxGo driver.
-      version: "0.2.0"
+      version: "0.4.0"
       type: application
       configuration_file: applications/informix-workload-new/configuration.yaml
       editable_files:
