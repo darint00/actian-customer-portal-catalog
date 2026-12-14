@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.13-192918"
+  version: "2026.12.13-214031"
 
 spec:
   applications:
@@ -80,7 +80,7 @@ spec:
     - id: change-request-agent
       name: Change Request Agent
       description: Configuration change management with drift detection for Informix hosts over SSH, plus an AI Change Analyst (Google ADK through the AI Gateway).
-      version: "1.0.0"
+      version: "0.1.1"
       type: ai-application
       configuration_file: applications/change-request-agent/configuration.yaml
       editable_files:
@@ -101,7 +101,7 @@ spec:
     - id: health-check
       name: Health Check
       description: Informix health checks over SSH - space, extents, limits, I/O hot spots and growth trends, with suggestions and AI explanations.
-      version: "0.2.0"
+      version: "0.2.1"
       type: ai-application
       configuration_file: applications/health-check/configuration.yaml
       editable_files:
@@ -122,7 +122,7 @@ spec:
     - id: schema-analyzer
       name: Schema Analyzer
       description: Informix schema analysis - ER diagrams, missing keys and indexes, design flaws and suggested SQL fixes.
-      version: "0.1.0"
+      version: "0.1.1"
       type: ai-application
       configuration_file: applications/schema-analyzer/configuration.yaml
       editable_files:
@@ -143,7 +143,7 @@ spec:
     - id: index-advisor
       name: Index Advisor
       description: Informix index recommendations from SQLTRACE history, scored and validated - nothing changes without DBA approval.
-      version: "0.1.0"
+      version: "0.1.1"
       type: ai-application
       configuration_file: applications/index-advisor/configuration.yaml
       editable_files:
@@ -185,7 +185,7 @@ spec:
     - id: logical-log-analyzer
       name: Logical Log Analyzer
       description: Informix logical-log analysis with onlog - audit trail of inserts, updates and deletes, transactions per second and incident correlation.
-      version: "0.1.0"
+      version: "0.1.1"
       type: ai-application
       configuration_file: applications/logical-log-analyzer/configuration.yaml
       editable_files:
@@ -206,7 +206,7 @@ spec:
     - id: security-auditor
       name: Security Auditor
       description: Informix security assessment - privileges, PUBLIC grants, roles, unused accounts and risky settings, with scores, AI summaries and PDF reports.
-      version: "0.1.0"
+      version: "0.1.2"
       type: ai-application
       configuration_file: applications/security-auditor/configuration.yaml
       editable_files:
@@ -227,7 +227,7 @@ spec:
     - id: migration-assistant
       name: Migration Assistant
       description: Migration assessment to Informix - legacy Informix modernization and Ingres, PostgreSQL, SQL Server, Oracle and Db2 conversion, complexity estimates, ordered migration scripts and AI-drafted SPL.
-      version: "0.1.0"
+      version: "0.1.1"
       type: ai-application
       configuration_file: applications/migration-assistant/configuration.yaml
       editable_files:
@@ -248,7 +248,7 @@ spec:
     - id: replication-assistant
       name: Replication Assistant
       description: Set up, monitor and troubleshoot Informix Enterprise Replication and HDR/RSS/SDS clusters with reviewed, audited command plans and AI diagnosis.
-      version: "0.1.0"
+      version: "0.1.1"
       type: ai-application
       configuration_file: applications/replication-assistant/configuration.yaml
       editable_files:
@@ -269,7 +269,7 @@ spec:
     - id: data-quality-analyzer
       name: Data Quality Analyzer
       description: Informix data quality - bounded read-only profiling, duplicate/missing/format/orphan/outlier checks, drift between runs, and AI-assisted investigations.
-      version: "0.1.0"
+      version: "0.1.2"
       type: ai-application
       configuration_file: applications/data-quality-analyzer/configuration.yaml
       editable_files:
@@ -290,7 +290,7 @@ spec:
     - id: natural-language-query
       name: Natural Language Query
       description: Ask Informix data questions in plain language - the AI (through the AI Gateway) writes the SQL, a guard allows only read-only SELECTs, results come as table, chart and answer.
-      version: "0.3.0"
+      version: "0.3.1"
       type: ai-application
       configuration_file: applications/natural-language-query/configuration.yaml
       editable_files:
@@ -311,7 +311,7 @@ spec:
     - id: ai-gateway
       name: AI Gateway
       description: One controlled route to AI providers for the other applications - LiteLLM behind a Squid allowlist, a key and model per application, managed in a web UI.
-      version: "0.1.0"
+      version: "0.2.1"
       type: service
       configuration_file: applications/ai-gateway/configuration.yaml
       editable_files:
