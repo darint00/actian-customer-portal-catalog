@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.13-234617"
+  version: "2026.12.14-004713"
 
 spec:
   applications:
@@ -142,8 +142,8 @@ spec:
 
     - id: index-advisor
       name: Index Advisor
-      description: Informix index recommendations from SQLTRACE history, scored and validated - nothing changes without DBA approval.
-      version: "0.1.1"
+      description: Informix index recommendations from SQLTRACE history, plus analysis of a single slow query (plan, findings, indexes, rewrites) - nothing changes without DBA approval.
+      version: "0.2.0"
       type: ai-application
       configuration_file: applications/index-advisor/configuration.yaml
       editable_files:
@@ -160,6 +160,27 @@ spec:
       metadata:
         category: database
         source: index-advisor
+
+    - id: sql-performance-analyzer
+      name: SQL Performance Analyzer
+      description: Informix SQL tuning - analyze a slow statement (plan, findings, indexes), AI rewrites, workload ranking and import, and measured validation of rewrites on test connections; estimated and measured results kept apart.
+      version: "0.1.0"
+      type: ai-application
+      configuration_file: applications/sql-performance-analyzer/configuration.yaml
+      editable_files:
+        - applications/sql-performance-analyzer/configuration.yaml
+        - applications/sql-performance-analyzer/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/sql-performance-analyzer/docker-compose.yaml
+        primary_service: spa
+      application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8113)
+        port: 8080                 # container port of the primary service (the web UI)
+        path: /
+        scheme: http
+      metadata:
+        category: database
+        source: sql-performance-analyzer
 
     - id: informix-workload
       name: Informix Workload
@@ -311,7 +332,7 @@ spec:
     - id: ai-gateway
       name: AI Gateway
       description: One controlled route to AI providers for the other applications - LiteLLM behind a Squid allowlist, a key and model per application, managed in a web UI.
-      version: "0.3.0"
+      version: "0.3.1"
       type: service
       configuration_file: applications/ai-gateway/configuration.yaml
       editable_files:
