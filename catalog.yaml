@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.13-214031"
+  version: "2026.12.13-221929"
 
 spec:
   applications:
@@ -311,7 +311,7 @@ spec:
     - id: ai-gateway
       name: AI Gateway
       description: One controlled route to AI providers for the other applications - LiteLLM behind a Squid allowlist, a key and model per application, managed in a web UI.
-      version: "0.2.1"
+      version: "0.3.0"
       type: service
       configuration_file: applications/ai-gateway/configuration.yaml
       editable_files:
