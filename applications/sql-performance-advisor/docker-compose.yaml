@@ -1,15 +1,15 @@
-# SQL Performance Analyzer: Informix SQL tuning in one place. SQL Analyzer (plan with SET EXPLAIN ON AVOID_EXECUTE,
+# SQL Performance Advisor: Informix SQL tuning in one place. SQL Analyzer (plan with SET EXPLAIN ON AVOID_EXECUTE,
 # rule findings, index suggestions), AI query rewrites, the Index Advisor (SQLTRACE workload over SSH + dbaccess),
 # a Workload Analyzer (captured or imported), and an Optimization Validator that measures original and rewrite
 # (time, reads, same rows) on connections an admin marks as TEST only. Every recommendation shows whether its impact
 # is estimated or measured and carries a validation status. It never creates or drops an index, never applies a
 # rewrite and never changes SQLTRACE without a DBA's approval. Optional AI goes through the AI Gateway.
-# One Go binary with the web UI embedded. Source: sql-performance-analyzer.
+# One Go binary with the web UI embedded. Source: sql-performance-advisor.
 # For now the image is built locally on the target Docker host (later it will come from a registry; then change image:):
-#   cd sql-performance-analyzer && ./build.sh     # -> sql-performance-analyzer:latest and sql-performance-analyzer:<VERSION>
+#   cd sql-performance-advisor && ./build.sh     # -> sql-performance-advisor:latest and sql-performance-advisor:<VERSION>
 services:
   spa:
-    image: sql-performance-analyzer:latest
+    image: sql-performance-advisor:latest
     pull_policy: never            # local image only; remove when the image is published to a registry
     environment:
       TZ: "UTC"                   # time zone shown in the UI (Time Zone parameter)

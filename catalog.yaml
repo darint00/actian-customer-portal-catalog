@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.14-004713"
+  version: "2026.12.14-015813"
 
 spec:
   applications:
@@ -161,18 +161,18 @@ spec:
         category: database
         source: index-advisor
 
-    - id: sql-performance-analyzer
-      name: SQL Performance Analyzer
+    - id: sql-performance-advisor
+      name: SQL Performance Advisor
       description: Informix SQL tuning - analyze a slow statement (plan, findings, indexes), AI rewrites, workload ranking and import, and measured validation of rewrites on test connections; estimated and measured results kept apart.
       version: "0.1.0"
       type: ai-application
-      configuration_file: applications/sql-performance-analyzer/configuration.yaml
+      configuration_file: applications/sql-performance-advisor/configuration.yaml
       editable_files:
-        - applications/sql-performance-analyzer/configuration.yaml
-        - applications/sql-performance-analyzer/docker-compose.yaml
+        - applications/sql-performance-advisor/configuration.yaml
+        - applications/sql-performance-advisor/docker-compose.yaml
       deployment:
         method: docker-compose
-        manifest: applications/sql-performance-analyzer/docker-compose.yaml
+        manifest: applications/sql-performance-advisor/docker-compose.yaml
         primary_service: spa
       application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8113)
         port: 8080                 # container port of the primary service (the web UI)
@@ -180,7 +180,7 @@ spec:
         scheme: http
       metadata:
         category: database
-        source: sql-performance-analyzer
+        source: sql-performance-advisor
 
     - id: informix-workload
       name: Informix Workload

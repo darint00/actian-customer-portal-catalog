@@ -2,8 +2,8 @@ apiVersion: acp/v1
 kind: ApplicationConfiguration
 spec:
   application:
-    name: SQL Performance Analyzer
-  # AI goes through the AI Gateway (installed first if missing, see requires): no AI key is entered here. At its first start SQL Performance Analyzer
+    name: SQL Performance Advisor
+  # AI goes through the AI Gateway (installed first if missing, see requires): no AI key is entered here. At its first start SQL Performance Advisor
   # registers with the gateway under its instance name and stores the key it is issued. AI explanations work once an
   # administrator adds the provider API key for this application in the AI Gateway (Applications); until then the app
   # says the key needs to be updated in the AI Gateway. Only normalized SQL, schema metadata and computed statistics
@@ -12,7 +12,7 @@ spec:
     - app: ai-gateway
       instance: ai-gateway
       reason: AI explanations and query rewrites
-  # SQL Performance Analyzer must check in with the Customer Portal that deployed it, or it stops itself (and it does not start at all
+  # SQL Performance Advisor must check in with the Customer Portal that deployed it, or it stops itself (and it does not start at all
   # without the heartbeat settings ACP injects). The Customer Portal Heartbeat parameters below override these per deployment.
   heartbeat:
     # Startup / restart: every time the container starts (deploy, Start/restart, e.g. after the Customer Portal was down and
@@ -56,7 +56,7 @@ spec:
         heartbeat_settings:
           title: Customer Portal Heartbeat
           collapsible: true
-          description: SQL Performance Analyzer checks in with this Customer Portal at a fixed interval and stops its container after too many missed heartbeats in a row, or at once if this Customer Portal no longer knows it. On every start or restart it uses the startup settings until it first reaches the Customer Portal. The URL apps use is set in ACP Settings -> Agent Heartbeat.
+          description: SQL Performance Advisor checks in with this Customer Portal at a fixed interval and stops its container after too many missed heartbeats in a row, or at once if this Customer Portal no longer knows it. On every start or restart it uses the startup settings until it first reaches the Customer Portal. The URL apps use is set in ACP Settings -> Agent Heartbeat.
           items:
             - name: Startup Heartbeat Interval (seconds)
               target: ACP_HEARTBEAT_STARTUP_INTERVAL
