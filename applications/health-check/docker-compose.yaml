@@ -1,5 +1,5 @@
-# Health Check: database health reports, trends and suggestions (Informix today), collected in the background over SSH.
-# One Go binary with the web UI embedded. Source: health-check.
+# Health Check: database health reports, trends and suggestions (Informix today), collected in the background over SSH,
+# with optional AI explanations through the AI Gateway. One Go binary with the web UI embedded. Source: health-check.
 # For now the image is built locally on the target Docker host (later it will come from a registry such as Docker Hub;
 # then change image: to the registry name):
 #   cd health-check && ./build.sh        # -> health-check:latest and health-check:<VERSION>
@@ -11,6 +11,14 @@ services:
       TZ: "UTC"                   # time zone shown in the UI and used to align the schedule (Time Zone parameter)
       HC_LOG_LEVEL: "info"
       HC_COOKIE_SECURE: "false"   # set "true" when served over HTTPS
+      # AI: through the AI Gateway on acp-net. The app registers there under ACP_INSTANCE and stores the key it is
+      # issued (encrypted, in hc-data); no AI key is configured here. Only health-check results (scores, findings,
+      # dbspace/table/chunk figures) are sent, never hosts, logins, passwords or raw command output. Until an
+      # administrator adds this application's provider API key in the AI Gateway, the app logs and shows that the key
+      # needs to be updated in the AI Gateway.
+      AI_GATEWAY_URL: ""          # blank = http://ai-gateway:8080 (AI Settings parameter)
+      HC_AI_TIMEOUT_SECONDS: ""   # blank = 180
+      HC_AI_CHECK_SECONDS: "15"   # key check with the AI Gateway; blank = 15 (5-3600)
       # Heartbeat: Health Check runs only with a heartbeat to the Customer Portal that deployed it (spec.heartbeat in
       # configuration.yaml). ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE,
       # ACP_HEARTBEAT_INTERVAL and ACP_HEARTBEAT_MAX_MISSED at deploy time; do not set them here.
@@ -21,7 +29,7 @@ services:
     ports:
       - "${WEB_PORT:-8102}:8080"  # web UI and API (container port 8080); host port set by the Web Port parameter
     volumes:
-      - hc-data:/data             # SQLite database (samples and health history) and, if generated, the credential key
+      - hc-data:/data             # SQLite database (samples, health history, AI summaries) and, if generated, the credential key
     # Same hardening as run.sh (ACP adds no-new-privileges itself). The image's HEALTHCHECK runs `hc healthcheck`.
     read_only: true
     tmpfs:

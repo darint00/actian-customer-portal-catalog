@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.13-172228"
+  version: "2026.12.13-192918"
 
 spec:
   applications:
@@ -100,9 +100,9 @@ spec:
 
     - id: health-check
       name: Health Check
-      description: Informix health checks over SSH - space, extents, limits, I/O hot spots and growth trends, with suggestions.
-      version: "0.1.0"
-      type: application
+      description: Informix health checks over SSH - space, extents, limits, I/O hot spots and growth trends, with suggestions and AI explanations.
+      version: "0.2.0"
+      type: ai-application
       configuration_file: applications/health-check/configuration.yaml
       editable_files:
         - applications/health-check/configuration.yaml
@@ -290,7 +290,7 @@ spec:
     - id: natural-language-query
       name: Natural Language Query
       description: Ask Informix data questions in plain language - the AI (through the AI Gateway) writes the SQL, a guard allows only read-only SELECTs, results come as table, chart and answer.
-      version: "0.1.0"
+      version: "0.3.0"
       type: ai-application
       configuration_file: applications/natural-language-query/configuration.yaml
       editable_files:

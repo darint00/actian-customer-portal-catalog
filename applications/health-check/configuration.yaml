@@ -3,6 +3,14 @@ kind: ApplicationConfiguration
 spec:
   application:
     name: Health Check
+  # AI goes through the AI Gateway (installed first if missing, see requires): no AI key is entered here. At its first start Health Check
+  # registers with the gateway under its instance name and stores the key it is issued. AI works once an administrator
+  # adds the provider API key for this application in the AI Gateway (Applications); until then the app says the key
+  # needs to be updated in the AI Gateway. Health checks, trends and suggestions work without AI.
+  requires:                      # installed first (catalog defaults) when the Docker environment has no AI Gateway yet
+    - app: ai-gateway
+      instance: ai-gateway
+      reason: AI explanations of health-check results
   # Health Check must check in with the Customer Portal that deployed it, or it stops itself (and it does not start at all
   # without the heartbeat settings ACP injects). The Customer Portal Heartbeat parameters below override these per deployment.
   heartbeat:
@@ -73,6 +81,27 @@ spec:
               min: 1
               max: 1000
               description: Once connected, consecutive missed heartbeats before the app stops its container (blank keeps 5)
+        ai_settings:
+          title: AI Settings
+          collapsible: true
+          description: AI goes through the AI Gateway, where an administrator sets this application's provider model and provider API key. No AI key is entered here. Only health-check results are sent (never hosts, logins, passwords or raw command output), and suggested commands are never run by the app. Administrators can also turn AI off in the app (Settings -> General).
+          items:
+            - name: AI Gateway URL
+              target: AI_GATEWAY_URL
+              type: text
+              description: The AI Gateway on the Customer Portal network (blank keeps http://ai-gateway:8080)
+            - name: AI Request Timeout (seconds)
+              target: HC_AI_TIMEOUT_SECONDS
+              type: number
+              min: 10
+              max: 1800
+              description: Longest wait for one AI request (blank keeps 180)
+            - name: AI Key Check Interval (seconds)
+              target: HC_AI_CHECK_SECONDS
+              type: number
+              min: 5
+              max: 3600
+              description: How often the app checks its key with the AI Gateway, so a key removed or rejected there shows here (blank keeps 15)
         credential_settings:
           title: Credentials
           collapsible: true
