@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.13-222611"
+  version: "2026.12.13-223312"
 
 spec:
   applications:
@@ -77,18 +77,18 @@ spec:
         category: demo
         source: informix-container/apps/DocuLens
 
-    - id: change-request-agent
+    - id: change-request
       name: Change Request
       description: Configuration change management with drift detection for Informix hosts over SSH, plus an AI Change Analyst (Google ADK through the AI Gateway).
-      version: "0.1.1"
+      version: "0.1.2"
       type: ai-application
-      configuration_file: applications/change-request-agent/configuration.yaml
+      configuration_file: applications/change-request/configuration.yaml
       editable_files:
-        - applications/change-request-agent/configuration.yaml
-        - applications/change-request-agent/docker-compose.yaml
+        - applications/change-request/configuration.yaml
+        - applications/change-request/docker-compose.yaml
       deployment:
         method: docker-compose
-        manifest: applications/change-request-agent/docker-compose.yaml
+        manifest: applications/change-request/docker-compose.yaml
         primary_service: cra
       application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8101)
         port: 8080                 # container port of the primary service (the web UI)
@@ -96,7 +96,7 @@ spec:
         scheme: http
       metadata:
         category: change-management
-        source: change-request-agent
+        source: change-request
 
     - id: health-check
       name: Health Check

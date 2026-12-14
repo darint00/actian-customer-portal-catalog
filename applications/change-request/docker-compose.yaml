@@ -1,9 +1,9 @@
 # Change Request: configuration change management with drift detection and an AI Change Analyst (one Go binary).
-# Source: change-request-agent. Build the image on the target Docker host (or push it to a registry and change image:):
-#   cd change-request-agent && ./build.sh        # -> change-request-agent:latest
+# Source: change-request. Build the image on the target Docker host (or push it to a registry and change image:):
+#   cd change-request && ./build.sh        # -> change-request:latest
 services:
   cra:
-    image: change-request-agent:latest
+    image: change-request:latest
     environment:
       TZ: "UTC"                   # daily collection runs in this time zone (Time Zone parameter)
       # Change Analyst: through the AI Gateway on acp-net. The agent registers there under ACP_INSTANCE and stores the
