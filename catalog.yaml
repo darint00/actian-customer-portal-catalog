@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.13-221929"
+  version: "2026.12.13-222128"
 
 spec:
   applications:
@@ -78,7 +78,7 @@ spec:
         source: informix-container/apps/DocuLens
 
     - id: change-request-agent
-      name: Change Request Agent
+      name: Change Request
       description: Configuration change management with drift detection for Informix hosts over SSH, plus an AI Change Analyst (Google ADK through the AI Gateway).
       version: "0.1.1"
       type: ai-application

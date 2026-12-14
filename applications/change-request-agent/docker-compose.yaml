@@ -1,4 +1,4 @@
-# Change Request Agent: configuration change management with drift detection and an AI Change Analyst (one Go binary).
+# Change Request: configuration change management with drift detection and an AI Change Analyst (one Go binary).
 # Source: change-request-agent. Build the image on the target Docker host (or push it to a registry and change image:):
 #   cd change-request-agent && ./build.sh        # -> change-request-agent:latest
 services:

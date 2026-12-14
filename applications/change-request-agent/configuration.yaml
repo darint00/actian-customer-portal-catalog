@@ -2,7 +2,7 @@ apiVersion: acp/v1
 kind: ApplicationConfiguration
 spec:
   application:
-    name: Change Request Agent
+    name: Change Request
   # The Change Analyst goes through the AI Gateway (installed first if missing, see requires): no AI key is entered here.
   # At its first start the agent registers with the gateway under its instance name and stores the key it is issued.
   # The analyst works once an administrator sets this application's provider model (it must support tool calling) and
