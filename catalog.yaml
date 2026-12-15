@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.15-093226"
+  version: "2026.12.15-105050"
 
 spec:
   applications:
@@ -165,7 +165,7 @@ spec:
       name: SQL Performance Advisor
       description: Informix SQL tuning - analyze a slow statement (plan, findings, indexes), AI rewrites, workload ranking and import, and measured validation of rewrites on test connections; estimated and measured results kept apart.
       version: "0.1.0"
-      type: ai-application
+      type: prototype
       configuration_file: applications/sql-performance-advisor/configuration.yaml
       editable_files:
         - applications/sql-performance-advisor/configuration.yaml
