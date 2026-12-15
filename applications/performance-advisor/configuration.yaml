@@ -2,17 +2,17 @@ apiVersion: acp/v1
 kind: ApplicationConfiguration
 spec:
   application:
-    name: Query Analyzer
-  # AI goes through the AI Gateway (installed first if missing, see requires): no AI key is entered here. At its first start Query Analyzer
+    name: Performance Advisor
+  # AI goes through the AI Gateway (installed first if missing, see requires): no AI key is entered here. At its first start Performance Advisor
   # registers with the gateway under its instance name and stores the key it is issued. AI explanations work once an
   # administrator adds the provider API key for this application in the AI Gateway (Applications); until then the app
-  # says the key needs to be updated in the AI Gateway. Only normalized SQL, schema metadata and computed statistics
-  # are sent, never row data or host variable values. Collection, analysis, recommendations and measured validation work without AI.
+  # says the key needs to be updated in the AI Gateway. Analyzed statements (as written, unless literals are hidden in Settings),
+  # normalized workload SQL, schema metadata and computed statistics are sent, never row data or host variable values. Collection, analysis, recommendations and measured validation work without AI.
   requires:                      # installed first (catalog defaults) when the Docker environment has no AI Gateway yet
     - app: ai-gateway
       instance: ai-gateway
       reason: AI explanations and query rewrites
-  # Query Analyzer must check in with the Customer Portal that deployed it, or it stops itself (and it does not start at all
+  # Performance Advisor must check in with the Customer Portal that deployed it, or it stops itself (and it does not start at all
   # without the heartbeat settings ACP injects). The Customer Portal Heartbeat parameters below override these per deployment.
   heartbeat:
     # Startup / restart: every time the container starts (deploy, Start/restart, e.g. after the Customer Portal was down and
@@ -35,7 +35,7 @@ spec:
           collapsible: true
           items:
             - name: Web Port (8114)
-              target: services.qan.ports.WEB_PORT    # fills ${WEB_PORT:-8114}
+              target: services.pa.ports.WEB_PORT    # fills ${WEB_PORT:-8114}
               type: number
               min: 1
               max: 65535
@@ -45,7 +45,7 @@ spec:
               type: text
               description: IANA time zone shown in the UI, e.g. America/Chicago (blank keeps UTC)
             - name: Log Level
-              target: QAN_LOG_LEVEL
+              target: PA_LOG_LEVEL
               type: select
               items:
                 - {name: info, title: Info}
@@ -56,7 +56,7 @@ spec:
         heartbeat_settings:
           title: Customer Portal Heartbeat
           collapsible: true
-          description: Query Analyzer checks in with this Customer Portal at a fixed interval and stops its container after too many missed heartbeats in a row, or at once if this Customer Portal no longer knows it. On every start or restart it uses the startup settings until it first reaches the Customer Portal. The URL apps use is set in ACP Settings -> Agent Heartbeat.
+          description: Performance Advisor checks in with this Customer Portal at a fixed interval and stops its container after too many missed heartbeats in a row, or at once if this Customer Portal no longer knows it. On every start or restart it uses the startup settings until it first reaches the Customer Portal. The URL apps use is set in ACP Settings -> Agent Heartbeat.
           items:
             - name: Startup Heartbeat Interval (seconds)
               target: ACP_HEARTBEAT_STARTUP_INTERVAL
@@ -92,20 +92,20 @@ spec:
               type: text
               description: The AI Gateway on the Customer Portal network (blank keeps http://ai-gateway:8080)
             - name: Demo Mode
-              target: QAN_DEMO
+              target: PA_DEMO
               type: select
               items:
                 - {name: "false", title: "Off"}
                 - {name: "true", title: "On (adds a simulated instance)"}
               description: Adds a clearly labelled simulated Informix instance with synthetic workload, for evaluation
             - name: AI Request Timeout (seconds)
-              target: QAN_AI_TIMEOUT_SECONDS
+              target: PA_AI_TIMEOUT_SECONDS
               type: number
               min: 10
               max: 1800
               description: Longest wait for one AI request (blank keeps 180)
             - name: AI Key Check Interval (seconds)
-              target: QAN_AI_CHECK_SECONDS
+              target: PA_AI_CHECK_SECONDS
               type: number
               min: 5
               max: 3600
@@ -114,13 +114,13 @@ spec:
           title: Credentials
           collapsible: true
           items:
-            - name: QAN_ADMIN_PASSWORD
+            - name: PA_ADMIN_PASSWORD
               type: secret
               required: false
               description: Password for the first admin on a NEW database only (blank = admin, change forced at first sign-in)
-            - name: QAN_SECRET_KEY
+            - name: PA_SECRET_KEY
               type: secret
               required: false
               description: Base64 of 32 bytes (openssl rand -base64 32) to encrypt stored SSH credentials. Blank generates one in the data volume. Keep it safe; it cannot be rotated yet
   settings:
-    data_volume: qan-data         # informational
+    data_volume: pa-data         # informational

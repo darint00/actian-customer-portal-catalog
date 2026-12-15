@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.14-235609"
+  version: "2026.12.15-093127"
 
 spec:
   applications:
@@ -182,26 +182,26 @@ spec:
         category: database
         source: sql-performance-advisor
 
-    - id: query-analyzer
-      name: Query Analyzer
-      description: AI-assisted Informix SQL query analysis - SQL understanding, execution plans, index and rewrite recommendations, statistics advice, benchmark of alternatives, measured validation on test connections, and a conversational AI Investigator; estimated and measured results kept apart.
+    - id: performance-advisor
+      name: Performance Advisor
+      description: AI-assisted Informix SQL performance advisor - query analysis with SQL understanding, execution plans, index and rewrite recommendations, statistics advice, benchmark of alternatives, measured validation on test connections, a conversational AI Investigator, and a Schema Explorer (ER diagram, design findings, exceptions, AI review); estimated and measured results kept apart.
       version: "0.1.0"
       type: ai-application
-      configuration_file: applications/query-analyzer/configuration.yaml
+      configuration_file: applications/performance-advisor/configuration.yaml
       editable_files:
-        - applications/query-analyzer/configuration.yaml
-        - applications/query-analyzer/docker-compose.yaml
+        - applications/performance-advisor/configuration.yaml
+        - applications/performance-advisor/docker-compose.yaml
       deployment:
         method: docker-compose
-        manifest: applications/query-analyzer/docker-compose.yaml
-        primary_service: qan
+        manifest: applications/performance-advisor/docker-compose.yaml
+        primary_service: pa
       application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8114)
         port: 8080                 # container port of the primary service (the web UI)
         path: /
         scheme: http
       metadata:
         category: database
-        source: query-analyzer
+        source: performance-advisor
 
     - id: informix-workload
       name: Informix Workload

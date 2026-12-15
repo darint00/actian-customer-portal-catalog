@@ -1,36 +1,36 @@
-# Query Analyzer: AI-assisted Informix SQL query analysis. SQL understanding and plan analysis (SET EXPLAIN ON
+# Performance Advisor: AI-assisted Informix SQL query analysis. SQL understanding and plan analysis (SET EXPLAIN ON
 # AVOID_EXECUTE), index recommendations, SQL rewrites, a Statistics Advisor, a Query Benchmark of the original and its
 # alternatives, a Workload Analyzer, an Optimization Validator that measures original and rewrite (time, reads, same
 # rows) on connections an admin marks as TEST only, and a conversational AI Investigator. Estimated and measured
 # results are kept apart. It never creates or drops an index, never runs UPDATE STATISTICS, never applies a rewrite
 # and never changes SQLTRACE without a DBA's approval. Optional AI goes through the AI Gateway.
-# One Go binary with the web UI embedded. Source: query-analyzer.
+# One Go binary with the web UI embedded. Source: performance-advisor.
 # For now the image is built locally on the target Docker host (later it will come from a registry; then change image:):
-#   cd query-analyzer && ./build.sh     # -> query-analyzer:latest and query-analyzer:<VERSION>
+#   cd performance-advisor && ./build.sh     # -> performance-advisor:latest and performance-advisor:<VERSION>
 services:
-  qan:
-    image: query-analyzer:latest
+  pa:
+    image: performance-advisor:latest
     pull_policy: never            # local image only; remove when the image is published to a registry
     environment:
       TZ: "UTC"                   # time zone shown in the UI (Time Zone parameter)
-      QAN_LOG_LEVEL: "info"
-      QAN_COOKIE_SECURE: "false"   # set "true" when served over HTTPS
-      QAN_DEMO: "false"            # "true" adds a clearly labelled simulated Informix instance with synthetic data
+      PA_LOG_LEVEL: "info"
+      PA_COOKIE_SECURE: "false"   # set "true" when served over HTTPS
+      PA_DEMO: "false"            # "true" adds a clearly labelled simulated Informix instance with synthetic data
       # AI (optional): through the AI Gateway on acp-net. The app registers there under ACP_INSTANCE and stores the key
-      # it is issued (encrypted, in qan-data); no AI key is configured here. Only normalized SQL, schema metadata and
-      # computed statistics are sent (SQL with literals replaced by ?), never row data or host variable values. Until an administrator adds this
+      # it is issued (encrypted, in pa-data); no AI key is configured here. Analyzed statements (as written, unless
+      # literals are hidden in Settings), normalized workload SQL, schema metadata and computed statistics are sent, never row data or host variable values. Until an administrator adds this
       # application's provider API key in the AI Gateway, the app shows that the key needs to be updated there.
       AI_GATEWAY_URL: ""          # blank = http://ai-gateway:8080 (AI Settings parameter)
-      QAN_AI_TIMEOUT_SECONDS: ""   # blank = 180
-      QAN_AI_CHECK_SECONDS: "15"   # key check with the AI Gateway; blank = 15 (5-3600)
+      PA_AI_TIMEOUT_SECONDS: ""   # blank = 180
+      PA_AI_CHECK_SECONDS: "15"   # key check with the AI Gateway; blank = 15 (5-3600)
       # Heartbeat: ACP injects ACP_HEARTBEAT_URL, ACP_HEARTBEAT_TOKEN (secret), ACP_INSTANCE, ACP_HEARTBEAT_INTERVAL and
       # ACP_HEARTBEAT_MAX_MISSED at deploy time; do not set them here.
-      QAN_ADMIN_PASSWORD: "${QAN_ADMIN_PASSWORD:-}"
-      QAN_SECRET_KEY: "${QAN_SECRET_KEY:-}"
+      PA_ADMIN_PASSWORD: "${PA_ADMIN_PASSWORD:-}"
+      PA_SECRET_KEY: "${PA_SECRET_KEY:-}"
     ports:
       - "${WEB_PORT:-8114}:8080"  # web UI and API (container port 8080); host port set by the Web Port parameter
     volumes:
-      - qan-data:/data            # SQLite database (workload, analyses, recommendations, measurements, audit) and the credential key
+      - pa-data:/data            # SQLite database (workload, analyses, recommendations, measurements, audit) and the credential key
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
@@ -55,7 +55,7 @@ services:
     restart: on-failure
 
 volumes:
-  qan-data:
+  pa-data:
 
 networks:
   acp-net:
