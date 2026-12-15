@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.14-015813"
+  version: "2026.12.14-235609"
 
 spec:
   applications:
@@ -181,6 +181,27 @@ spec:
       metadata:
         category: database
         source: sql-performance-advisor
+
+    - id: query-analyzer
+      name: Query Analyzer
+      description: AI-assisted Informix SQL query analysis - SQL understanding, execution plans, index and rewrite recommendations, statistics advice, benchmark of alternatives, measured validation on test connections, and a conversational AI Investigator; estimated and measured results kept apart.
+      version: "0.1.0"
+      type: ai-application
+      configuration_file: applications/query-analyzer/configuration.yaml
+      editable_files:
+        - applications/query-analyzer/configuration.yaml
+        - applications/query-analyzer/docker-compose.yaml
+      deployment:
+        method: docker-compose
+        manifest: applications/query-analyzer/docker-compose.yaml
+        primary_service: qan
+      application_url:             # link shown for deployed instances; ACP fills in the host and the published host port (default 8114)
+        port: 8080                 # container port of the primary service (the web UI)
+        path: /
+        scheme: http
+      metadata:
+        category: database
+        source: query-analyzer
 
     - id: informix-workload
       name: Informix Workload
