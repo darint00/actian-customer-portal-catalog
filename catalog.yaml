@@ -4,7 +4,7 @@ kind: ApplicationCatalog
 metadata:
   name: customer-portal-catalog
   description: Catalog of available AI agents and applications
-  version: "2026.12.15-215805"
+  version: "2026.12.15-215907"
 
 spec:
   applications:
@@ -144,7 +144,7 @@ spec:
       name: Index Advisor
       description: Informix index recommendations from SQLTRACE history, plus analysis of a single slow query (plan, findings, indexes, rewrites) - nothing changes without DBA approval.
       version: "0.2.0"
-      type: ai-application
+      type: prototype
       configuration_file: applications/index-advisor/configuration.yaml
       editable_files:
         - applications/index-advisor/configuration.yaml
@@ -228,7 +228,7 @@ spec:
       name: Logical Log Analyzer
       description: Informix logical-log analysis with onlog - audit trail of inserts, updates and deletes, transactions per second and incident correlation.
       version: "0.1.1"
-      type: ai-application
+      type: prototype
       configuration_file: applications/logical-log-analyzer/configuration.yaml
       editable_files:
         - applications/logical-log-analyzer/configuration.yaml
@@ -249,7 +249,7 @@ spec:
       name: Security Auditor
       description: Informix security assessment - privileges, PUBLIC grants, roles, unused accounts and risky settings, with scores, AI summaries and PDF reports.
       version: "0.1.2"
-      type: ai-application
+      type: prototype
       configuration_file: applications/security-auditor/configuration.yaml
       editable_files:
         - applications/security-auditor/configuration.yaml
